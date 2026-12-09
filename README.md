@@ -1,6 +1,6 @@
 # oci-arm-hunter
 
-[English](README.en.md) · 中文
+[English](README.en.md) · 中文 · **项目主页** https://heely.github.io/oci-arm-hunter/
 
 抢 Oracle Cloud **Ampere A1（ARM）免费实例**的小工具。一条命令跑一次，配合系统定时任务就是 7×24 自动抢机；抢到后 Telegram 通知，并自动退出。
 

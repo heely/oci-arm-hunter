@@ -4,6 +4,8 @@ Grab an **Oracle Cloud Ampere A1 (ARM) free-tier instance** without babysitting 
 Run one pass from cron / launchd / systemd / Task Scheduler, get a Telegram message when it lands,
 and the SSH key is ready to go.
 
+**Project page:** https://heely.github.io/oci-arm-hunter/
+
 - **No third-party Python packages** — stdlib only. RSA signing uses `cryptography` when
   present, otherwise the system `openssl` binary (works on OpenWrt and minimal NAS images).
 - **Single file** — `oci_hunter.py`, copy it anywhere.
@@ -15,7 +17,7 @@ and the SSH key is ready to go.
 > Built from a real hunting session; see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 > for the lessons (and the billing math).
 
-![terminal demo](docs/screenshots/success.png)
+![terminal demo](docs/screenshots/success-en.png)
 
 ## 1. OCI API key (one-time, 5 minutes)
 
@@ -125,8 +127,8 @@ ssh -i ssh_key ubuntu@<public-ip>
 
 | | |
 |---|---|
-| ![check](docs/screenshots/check.png) | ![run](docs/screenshots/run.gif) |
-| ![telegram](docs/screenshots/telegram.png) | |
+| ![check](docs/screenshots/check-en.png) | ![run](docs/screenshots/run-en.gif) |
+| ![telegram](docs/screenshots/telegram-en.png) | |
 
 ## FAQ
 

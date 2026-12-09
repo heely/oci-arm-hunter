@@ -10,7 +10,7 @@ LOG="$HOME/Library/Logs/oci-arm-hunter.log"
 if [[ "${1:-}" == "--uninstall" ]]; then
   launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
   rm -f "$PLIST"
-  echo "已卸载 $LABEL"
+  echo "已卸载 ${LABEL}"
   exit 0
 fi
 
@@ -44,6 +44,6 @@ PLIST
 
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "已安装：$LABEL（每 5 分钟一次）"
+echo "已安装：${LABEL}（每 5 分钟一次）"
 echo "日志：$LOG"
 echo "停止：bash install/macos.sh --uninstall"

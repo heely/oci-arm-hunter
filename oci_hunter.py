@@ -259,6 +259,30 @@ class Notifier:
         self.conf = load_json(NOTIFY_FILE, None)
         self.enabled = bool(self.conf)
 
+    def _raw_send(self, title: str, body: str) -> None:
+        kind = self.conf.get("type", "telegram")
+        if kind == "telegram":
+            token = self.conf["bot_token"]
+            payload = urllib.parse.urlencode({
+                "chat_id": str(self.conf["chat_id"]),
+                "text": f"{title}\n{body}",
+                "disable_web_page_preview": "true"}).encode()
+            url = f"https://api.telegram.org/bot{token}/sendMessage"
+            with urllib.request.urlopen(url, data=payload, timeout=20) as r:
+                r.read()
+        elif kind == "bark":
+            url = "https://api.day.app/%s/%s/%s" % (
+                self.conf["key"], urllib.parse.quote(title), urllib.parse.quote(body))
+            urllib.request.urlopen(url, timeout=20).read()
+        elif kind == "webhook":
+            payload = json.dumps({"title": title, "body": body}).encode()
+            req = urllib.request.Request(
+                self.conf["url"], data=payload,
+                headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=20).read()
+        else:
+            raise RuntimeError(f"unknown notify type: {kind}")
+
     def send(self, title: str, body: str) -> None:
         if not self.enabled:
             return
@@ -289,6 +313,14 @@ class Notifier:
                 return
             log("notification sent")
         except Exception as exc:  # never let a notification break the hunt
+            for attempt in range(2):
+                try:
+                    time.sleep(2)
+                    self._raw_send(title, body)
+                    log("notification sent (retry)")
+                    return
+                except Exception:
+                    pass
             log(f"notification failed: {exc}")
 
 
