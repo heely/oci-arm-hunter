@@ -35,6 +35,9 @@ key_file=/path/to/your-key.pem
 
 5. Save it as `~/.oci/config` (Windows: `C:\Users\<you>\.oci\config`) and fix `key_file`.
 
+> Prefer to let an AI do it? See **[Deploy with AI](docs/AI-DEPLOY.md)** —
+> ready-to-paste prompts for Claude, Codex, DeepSeek Harness, Qwen, Doubao and friends.
+
 ## 2. Notifications (optional, 1 minute)
 
 ```bash

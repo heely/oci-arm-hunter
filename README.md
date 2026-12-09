@@ -33,6 +33,9 @@ key_file=/path/to/your-key.pem
 
 5. 把它保存到 `~/.oci/config`（Windows 是 `C:\Users\<你>\.oci\config`），并把 `key_file` 改成真实的私钥路径。
 
+> 懒得自己动手？把仓库丢给 AI 就行：见 **[让 AI 帮你部署](docs/AI-DEPLOY.md)**
+> （Claude / Codex / DeepSeek Harness / 通义千问 / 豆包 的现成提示词）。
+
 ## 2. 配置通知（可选，1 分钟）
 
 复制 `notify.example.json` 为 `notify.json`，填入 Telegram 机器人信息：
@@ -168,6 +171,7 @@ oci-arm-hunter/
 │   ├── openwrt.sh           cron 安装脚本
 │   └── windows.ps1          计划任务安装脚本
 ├── docs/TROUBLESHOOTING.md  踩坑与原理
+├── docs/AI-DEPLOY.md        让 AI 帮你部署的提示词
 └── result.json / state.json / ssh_key   运行时生成（已 gitignore）
 ```
 
