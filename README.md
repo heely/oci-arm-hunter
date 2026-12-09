@@ -1,5 +1,7 @@
 # oci-arm-hunter
 
+[English](README.en.md) · 中文
+
 抢 Oracle Cloud **Ampere A1（ARM）免费实例**的小工具。一条命令跑一次，配合系统定时任务就是 7×24 自动抢机；抢到后 Telegram 通知，并自动退出。
 
 - **零第三方依赖**：只用 Python 标准库；RSA 签名优先用 `cryptography`，没有就自动调用系统的 `openssl`
@@ -10,6 +12,8 @@
 - **一次运行 = 一次尝试**，所以不会被 macOS 的 App Nap / launchd 空闲策略冻结
 
 > 本项目来自一次真实的抢机实践，`docs/TROUBLESHOOTING.md` 里记录了踩过的坑。
+
+![demo](docs/screenshots/success.png)
 
 ## 1. 准备 OCI API 密钥（一次性，5 分钟）
 
@@ -141,7 +145,17 @@ macOS 会在空闲时挂起长驻进程（App Nap），Windows 睡眠、Linux �
 
 更多问题见 [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)。
 
-## 7. 目录结构
+## 7. 截图
+
+| 体检 | 运行 |
+|---|---|
+| ![check](docs/screenshots/check.png) | ![run](docs/screenshots/run.gif) |
+
+通知效果（示意图）：
+
+![telegram](docs/screenshots/telegram.png)
+
+## 8. 目录结构
 
 ```
 oci-arm-hunter/
@@ -157,7 +171,7 @@ oci-arm-hunter/
 └── result.json / state.json / ssh_key   运行时生成（已 gitignore）
 ```
 
-## 8. 免责声明
+## 9. 免责声明
 
 仅供学习与个人使用。请遵守 [Oracle 云服务条款](https://www.oracle.com/legal/terms/)：
 不要用多个账号刷免费资源，不要转卖免费实例，不要高频请求接口。
