@@ -31,4 +31,4 @@ jobs:
       - name: Install shellcheck
         run: sudo apt-get update -qq && sudo apt-get install -y shellcheck
       - name: Lint installers
-        run: shellcheck --severity=error install/macos.sh install/linux.sh install/openwrt.sh
+        run: shellcheck --severity=error setup.sh install/macos.sh install/linux.sh install/openwrt.sh
