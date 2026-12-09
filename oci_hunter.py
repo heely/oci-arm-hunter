@@ -396,9 +396,16 @@ def run_pass(client: OciClient, args, st: dict, notifier: Notifier) -> int:
         log(f"back-off until {datetime.fromtimestamp(st['after']):%H:%M}, skip")
         return 0
 
-    ads = client.availability_domains()
-    image = pick_image(client, args.image_match)
-    subnet = pick_subnet(client, args.subnet)
+    try:
+        ads = client.availability_domains()
+        image = pick_image(client, args.image_match)
+        subnet = pick_subnet(client, args.subnet)
+    except OciError as exc:
+        st["errors"] += 1
+        st["after"] = time.time() + 300
+        save_json(STATE_FILE, st)
+        log(f"setup failed: {exc} — pause 5 min")
+        return 0
     ssh_key = ensure_ssh_key(args.ssh_key_file)
 
     spec = f"{args.ocpus:g}C{args.memory:g}G"
@@ -527,9 +534,16 @@ def cmd_doctor(client: OciClient, args, notifier: Notifier) -> int:
 
 
 def cmd_check(client: OciClient, args) -> int:
-    ads = client.availability_domains()
-    image = pick_image(client, args.image_match)
-    subnet = pick_subnet(client, args.subnet)
+    try:
+        ads = client.availability_domains()
+        image = pick_image(client, args.image_match)
+        subnet = pick_subnet(client, args.subnet)
+    except OciError as exc:
+        st["errors"] += 1
+        st["after"] = time.time() + 300
+        save_json(STATE_FILE, st)
+        log(f"setup failed: {exc} — pause 5 min")
+        return 0
     print(f"region      : {client.region}")
     print(f"availability: {', '.join(ads)}")
     print(f"image       : {image['displayName']}")
@@ -584,7 +598,11 @@ def main() -> int:
                       f"{args.ocpus:g}C{args.memory:g}G · {client.region}")
 
     while True:
-        run_pass(client, args, st, notifier)
+        try:
+            run_pass(client, args, st, notifier)
+        except OciError as exc:
+            log(f"network/API error: {exc} — pause 5 min")
+            time.sleep(300)
         if not args.loop:
             return 0
         time.sleep(args.loop)
