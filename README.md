@@ -56,7 +56,18 @@ key_file=/path/to/your-key.pem
 
 不发通知也可以，删掉 `notify.json` 即可。
 
-## 3. 跑起来
+## 3. 一键安装（推荐，约 1 分钟）
+
+```bash
+git clone https://github.com/heely/oci-arm-hunter && cd oci-arm-hunter
+sh setup.sh
+```
+
+Windows：克隆后进入目录，在 PowerShell 里执行 `.\setup.ps1`。
+
+向导会自动：检查 Python → 检查 OCI 配置 → 绑定 Telegram → 自检 → 询问是否安装定时任务。
+
+### 手动安装
 
 ```bash
 # 体检：确认密钥、镜像、子网、规格都对
@@ -163,6 +174,8 @@ macOS 会在空闲时挂起长驻进程（App Nap），Windows 睡眠、Linux �
 ```
 oci-arm-hunter/
 ├── oci_hunter.py            主程序（单文件）
+├── setup.sh                 macOS/Linux/OpenWrt 一键安装向导
+├── setup.ps1                Windows 一键安装向导
 ├── notify.example.json      通知配置模板
 ├── config.example.ini       OCI 配置模板
 ├── install/

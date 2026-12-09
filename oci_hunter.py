@@ -403,7 +403,7 @@ def run_pass(client: OciClient, args, st: dict, notifier: Notifier) -> int:
             msg = exc.message.lower()
             if "out of host capacity" in msg or exc.code == "OutOfHostCapacity":
                 st["no_cap"] += 1
-                log(f"  {ad}: out of capacity")
+                log(f"  {ad}: out of capacity（该可用域暂时没货，继续等待）")
             elif exc.status == 429 or exc.code == "TooManyRequests":
                 st["throttled"] += 1
                 wait = 1800 if st["throttled"] < 3 else 7200
@@ -435,6 +435,63 @@ def run_pass(client: OciClient, args, st: dict, notifier: Notifier) -> int:
     save_json(STATE_FILE, st)
     log(f"pass {st['passes']} done")
     return 0
+
+
+def scheduler_status() -> str:
+    """Best-effort detection of the installed scheduler entry."""
+    import platform
+    system = platform.system()
+    if system == "Darwin":
+        out = subprocess.run(["launchctl", "print",
+                              f"gui/{os.getuid()}/com.oci-arm-hunter"],
+                             capture_output=True, text=True)
+        return "launchd 已安装" if out.returncode == 0 else "未安装（launchd 无记录）"
+    if system == "Windows":
+        out = subprocess.run(["schtasks", "/Query", "/TN", "oci-arm-hunter"],
+                             capture_output=True, text=True)
+        return "计划任务已安装" if out.returncode == 0 else "未安装"
+    # Linux / OpenWrt
+    out = subprocess.run(["systemctl", "list-timers", "--all"],
+                         capture_output=True, text=True)
+    if out.returncode == 0 and "oci-arm-hunter" in out.stdout:
+        return "systemd timer 已安装"
+    try:
+        with open("/etc/crontabs/root", encoding="utf-8") as f:
+            if "oci_hunter.py" in f.read():
+                return "cron 已安装"
+    except OSError:
+        pass
+    return "未安装（用 install/ 里的脚本安装）"
+
+
+def cmd_doctor(client: OciClient, args, notifier: Notifier) -> int:
+    print("\n环境自检 / doctor")
+    print("-" * 46)
+    ok = True
+
+    def check(label, fn):
+        nonlocal ok
+        try:
+            value = fn()
+            print(f"  ✅ {label:<12} {value}")
+        except Exception as exc:
+            ok = False
+            print(f"  ❌ {label:<12} {exc}")
+
+    check("Python", lambda: sys.version.split()[0])
+    check("签名方式", lambda: "cryptography 包" if _HAVE_CRYPTO else "openssl 命令行")
+    check("OCI 配置", lambda: f"{client.region} · {client.tenancy[:22]}…")
+    check("API 连通", lambda: ", ".join(client.availability_domains()))
+    check("镜像", lambda: pick_image(client, args.image_match)["displayName"])
+    check("公共子网", lambda: str(pick_subnet(client, args.subnet).get("displayName")))
+    check("Telegram", lambda: "已配置" if notifier.enabled else "未配置（可选，不影响抢机）")
+    check("定时任务", scheduler_status)
+    check("已建实例", lambda: "有 result.json，已停止抢机"
+          if os.path.exists(os.path.join(HERE, "result.json")) else "尚无")
+
+    print("-" * 46)
+    print("结果：" + ("全部正常 ✅" if ok else "有项目需要处理 ❌（看上面标红的行）"))
+    return 0 if ok else 1
 
 
 def cmd_check(client: OciClient, args) -> int:
@@ -473,6 +530,7 @@ def main() -> int:
                     help="run continuously, sleep N seconds between passes")
     ap.add_argument("--force", action="store_true", help="ignore back-off")
     ap.add_argument("--check", action="store_true", help="print plan and exit")
+    ap.add_argument("--doctor", action="store_true", help="run self-diagnostics")
     ap.add_argument("--test-notify", action="store_true")
     args = ap.parse_args()
 
@@ -484,6 +542,8 @@ def main() -> int:
     client = OciClient(args.config)
     if args.check:
         return cmd_check(client, args)
+    if args.doctor:
+        return cmd_doctor(client, args, notifier)
 
     st = load_state()
     if not os.path.exists(STATE_FILE):

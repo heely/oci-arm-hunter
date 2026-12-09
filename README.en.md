@@ -60,7 +60,19 @@ Get the values:
 
 No `notify.json` means no notifications — everything else still works.
 
-## 3. Try it
+## 3. One-command setup (recommended)
+
+```bash
+git clone https://github.com/heely/oci-arm-hunter && cd oci-arm-hunter
+sh setup.sh
+```
+
+Windows: run `.\setup.ps1` in PowerShell from the project folder.
+
+The wizard checks Python, validates your OCI config, links Telegram, runs the
+self-test and offers to install the scheduler.
+
+### Manual
 
 ```bash
 python3 oci_hunter.py --check      # credentials, region, image, subnet, spec

@@ -33,7 +33,8 @@
 
 请按这个顺序做，每一步先解释再执行：
 1. 检查环境：python3 --version、openssl version、git --version
-2. 把仓库克隆到 ~/oci-arm-hunter（没有 git 就下载 zip）
+2. 把仓库克隆到 ~/oci-arm-hunter（没有 git 就下载 zip），
+   然后优先运行 `sh setup.sh`（Windows 用 `setup.ps1`）完成引导式安装
 3. 运行 python3 oci_hunter.py --check，把输出原样给我看
 4. 如果 --check 通过，执行对应平台的安装脚本（install/ 目录里）
 5. 验证定时任务是否生效，并告诉我：
