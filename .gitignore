@@ -1,0 +1,13 @@
+# 私密文件：绝对不要提交
+notify.json
+ssh_key
+ssh_key.pub
+*.pem
+
+# 运行时生成
+state.json
+result.json
+hunter.log
+__pycache__/
+*.pyc
+.DS_Store
