@@ -74,6 +74,7 @@ python3 oci_hunter.py
 | Linux / NAS | `sudo bash install/linux.sh` | systemd timer，每 5 分钟 |
 | OpenWrt | `sh install/openwrt.sh` | cron，每 5 分钟 |
 | Windows | `powershell -ExecutionPolicy Bypass -File install\windows.ps1` | 计划任务，每 5 分钟 |
+| Docker（NAS） | 见下方 | 容器常驻 |
 
 卸载：
 
@@ -83,6 +84,18 @@ sudo bash install/linux.sh --uninstall # Linux
 sh install/openwrt.sh --uninstall      # OpenWrt
 # Windows: schtasks /Delete /TN "oci-arm-hunter" /F
 ```
+
+### Docker（群晖 / 威联通 / 飞牛等）
+
+```bash
+docker build -t oci-arm-hunter .
+docker run -d --restart unless-stopped --name oci-hunter \
+  -v ~/.oci:/root/.oci:ro \
+  -v "$PWD/notify.json:/app/notify.json:ro" \
+  oci-arm-hunter
+```
+
+容器里用 `--loop 300` 常驻（Linux 容器不会有 App Nap 问题）。
 
 ## 5. 常用参数
 
