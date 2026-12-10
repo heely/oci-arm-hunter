@@ -405,6 +405,13 @@ def run_pass(client: OciClient, args, st: dict, notifier: Notifier) -> int:
         st["after"] = time.time() + 300
         save_json(STATE_FILE, st)
         log(f"setup failed: {exc} — pause 5 min")
+        # keep the hourly cadence alive even while the network is down
+        if time.time() - st["last_report"] >= 3600:
+            notifier.send("Oracle ARM 网络异常",
+                          f"{datetime.now():%H:%M} 起连续请求失败：\n{exc}\n"
+                          "已自动暂停 5 分钟重试，无需手动处理。")
+            st["last_report"] = time.time()
+            save_json(STATE_FILE, st)
         return 0
     ssh_key = ensure_ssh_key(args.ssh_key_file)
 
@@ -543,6 +550,13 @@ def cmd_check(client: OciClient, args) -> int:
         st["after"] = time.time() + 300
         save_json(STATE_FILE, st)
         log(f"setup failed: {exc} — pause 5 min")
+        # keep the hourly cadence alive even while the network is down
+        if time.time() - st["last_report"] >= 3600:
+            notifier.send("Oracle ARM 网络异常",
+                          f"{datetime.now():%H:%M} 起连续请求失败：\n{exc}\n"
+                          "已自动暂停 5 分钟重试，无需手动处理。")
+            st["last_report"] = time.time()
+            save_json(STATE_FILE, st)
         return 0
     print(f"region      : {client.region}")
     print(f"availability: {', '.join(ads)}")
