@@ -19,6 +19,10 @@ and the SSH key is ready to go.
 
 ![terminal demo](docs/screenshots/success-en.png)
 
+> 💡 **Stuck on `out of capacity`?** Upgrade to Pay As You Go first — the Always Free
+> allowance stays free, but the capacity pool is better.
+> [Why and how →](docs/WHY-PAYG.md)
+
 ## 1. OCI API key (one-time, 5 minutes)
 
 1. Sign in to the [Oracle Cloud Console](https://cloud.oracle.com)

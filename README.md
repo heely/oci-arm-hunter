@@ -15,6 +15,9 @@
 
 ![demo](docs/screenshots/success.png)
 
+> 💡 **一直卡在 `out of capacity`？** 先升级到 PAYG —— 免费额度不变，但容量池优先级更高。
+> [为什么要在第一时间升级，以及怎么开通 →](docs/WHY-PAYG.md)
+
 ## 1. 准备 OCI API 密钥（一次性，5 分钟）
 
 1. 登录 [Oracle Cloud 控制台](https://cloud.oracle.com)
